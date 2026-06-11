@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poker Timer Premium | Gestor de Tiempos y Ciegas</title>
+    <meta name="description" content="Un controlador de tiempos profesional y responsivo para tus partidas de póker con niveles de ciegas, temporizador de turnos, extensiones de tiempo y alertas de sonido.">
+    <!-- Google Fonts: Outfit (for numbers & headlines) and Inter (for text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Casino Glowing Background Effects -->
+    <div class="glow-orb glow-orb-1" aria-hidden="true"></div>
+    <div class="glow-orb glow-orb-2" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">♣</span>
+                <h1>Poker<span>Timer</span></h1>
+            </div>
+            <div id="connection-status" class="status-badge">Netlify Ready</div>
+        </header>
+
+        <!-- MAIN CONTAINER -->
+        <main>
+            <!-- 1. SETUP SCREEN -->
+            <section id="setup-screen" class="glass-panel active">
+                <div class="setup-header">
+                    <h2>Configuración de la Partida</h2>
+                    <p>Introduce los parámetros del torneo y añade a los jugadores.</p>
+                </div>
+
+                <!-- Restore Session Banner (if exists) -->
+                <div id="restore-banner" class="restore-banner hidden">
+                    <div class="restore-info">
+                        <span class="restore-icon">⏳</span>
+                        <div>
+                            <strong>Partida en curso detectada</strong>
+                            <p>¿Deseas restaurar la sesión anterior?</p>
+                        </div>
+                    </div>
+                    <div class="restore-actions">
+                        <button id="btn-restore" class="btn btn-primary btn-sm">Restaurar</button>
+                        <button id="btn-discard" class="btn btn-danger-outline btn-sm">Descartar</button>
+                    </div>
+                </div>
+
+                <div class="setup-grid">
+                    <!-- Config Forms -->
+                    <div class="setup-settings">
+                        <h3>Parámetros</h3>
+                        
+                        <div class="form-group">
+                            <label for="input-turn-time">Tiempo de Turno (segundos)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="input-turn-time" min="5" max="300" value="25">
+                                <span class="input-unit">s</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-level-time">Duración del Nivel (minutos)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="input-level-time" min="1" max="120" value="25">
+                                <span class="input-unit">m</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-attempts">Intentos de Extensión (+tiempo)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="input-attempts" min="0" max="10" value="3">
+                                <span class="input-unit">usos</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-levels-count">Cantidad de Niveles</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="input-levels-count" min="1" max="50" value="14">
+                                <span class="input-unit">niv.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Player Management -->
+                    <div class="setup-players">
+                        <h3>Jugadores</h3>
+                        
+                        <div class="add-player-form">
+                            <input type="text" id="input-player-name" placeholder="Nombre del jugador..." autocomplete="off">
+                            <button id="btn-add-player" class="btn btn-secondary">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                Añadir
+                            </button>
+                        </div>
+
+                        <ul id="setup-players-list" class="players-setup-list">
+                            <!-- Players will be listed here -->
+                            <li class="empty-list-placeholder">Añade al menos 2 jugadores para comenzar</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="setup-actions">
+                    <button id="btn-start-game" class="btn btn-primary btn-lg" disabled>
+                        <span>Comenzar Torneo</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. GAME SCREEN (DASHBOARD) -->
+            <section id="game-screen" class="game-dashboard hidden">
+                
+                <!-- ROW 1: QUICK CONTROLS & LEVEL INFORMATION -->
+                <div class="dashboard-row top-info-row">
+                    <div class="glass-panel level-display-card">
+                        <div class="level-header">
+                            <div>
+                                <span class="badge badge-gold">Nivel de Ciegas</span>
+                                <h2 id="display-level-name">Tiempo 1</h2>
+                            </div>
+                            <button id="btn-reset-game" class="btn btn-danger-outline btn-sm" title="Reiniciar torneo completo y volver al inicio">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                Reiniciar Torneo
+                            </button>
+                        </div>
+                        
+                        <div class="level-timer-container">
+                            <div class="level-timer-display" id="level-timer-text">25:00</div>
+                            <div class="level-progress-bar-bg">
+                                <div class="level-progress-bar" id="level-progress-fill"></div>
+                            </div>
+                        </div>
+
+                        <div class="level-controls">
+                            <button id="btn-level-play-pause" class="btn btn-secondary">
+                                <span class="btn-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-play"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-pause hidden"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                                </span>
+                                <span class="btn-text">Iniciar Nivel</span>
+                            </button>
+                            <button id="btn-level-skip" class="btn btn-secondary-outline" title="Siguiente Nivel">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+                                Siguiente Nivel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- HAND STATUS CARD -->
+                    <div class="glass-panel hand-status-card" id="hand-status-card">
+                        <div class="card-header-flow">
+                            <span class="badge badge-gold" id="hand-badge">Mesa en Juego</span>
+                            <h3>Control de Manos</h3>
+                        </div>
+                        <div class="hand-display-container">
+                            <div class="hand-number-display" id="display-hand-number">Mano #1</div>
+                            <div class="hand-progress-text" id="display-hand-progress">Turnos: 0 de 5</div>
+                            <div class="hand-progress-bar-bg">
+                                <div class="hand-progress-bar" id="hand-progress-fill"></div>
+                            </div>
+                        </div>
+                        <div id="hand-alert-banner" class="hand-alert-banner hidden">
+                            <span class="alert-icon">🃏</span>
+                            <span class="alert-text">Mano terminada. Barajando y repartiendo bote...</span>
+                        </div>
+                    </div>
+
+                    <!-- SOUND OPTIONS -->
+                    <div class="glass-panel sound-settings-card">
+                        <h3>Opciones de Sonido</h3>
+                        <div class="sound-control-group">
+                            <button id="btn-toggle-sound" class="sound-toggle-btn active">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sound-on-icon"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sound-off-icon hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                                <span id="sound-status-text">Sonido Activo</span>
+                            </button>
+                            <button id="btn-test-sound" class="btn btn-secondary-outline btn-sm">
+                                🔊 Probar Tono
+                            </button>
+                        </div>
+                        <p class="sound-tip">El sonido se genera sintéticamente usando la Web Audio API nativa de tu navegador.</p>
+                    </div>
+                </div>
+
+                <!-- ROW 2: ACTIVE TURN TIMER & PLAYERS TABLE -->
+                <div class="dashboard-grid">
+                    
+                    <!-- COLUMN 1: ACTIVE PLAYER TURN -->
+                    <div class="glass-panel turn-active-card">
+                        <div class="card-header-flow">
+                            <span class="badge badge-emerald pulse-badge">Turno en Progreso</span>
+                            <div class="active-player-info">
+                                <h3 id="active-player-name">Cargando...</h3>
+                                <p class="subtitle">Tiempo de decisión</p>
+                            </div>
+                        </div>
+
+                        <!-- Circular Countdown SVG -->
+                        <div class="circular-timer-container">
+                            <svg class="circular-timer-svg" viewBox="0 0 160 160">
+                                <circle class="timer-circle-bg" cx="80" cy="80" r="70"></circle>
+                                <circle class="timer-circle-progress" id="turn-timer-ring" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="0"></circle>
+                            </svg>
+                            <div class="timer-text-overlay">
+                                <span id="turn-timer-text">25</span>
+                                <span class="timer-unit">seg</span>
+                            </div>
+                        </div>
+
+                        <!-- Turn Action Buttons -->
+                        <div class="turn-actions">
+                            <!-- Pause / Resume Turn Timer -->
+                            <button id="btn-turn-play-pause" class="btn btn-secondary">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="turn-icon-play"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="turn-icon-pause hidden"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                                <span id="btn-turn-play-pause-text">Pausar</span>
+                            </button>
+
+                            <!-- Use Extension Time -->
+                            <button id="btn-use-extension" class="btn btn-warning">
+                                <span class="extension-text">Usar Extensión</span>
+                                <span class="extension-bonus" id="extension-bonus-label">+25s</span>
+                            </button>
+
+                            <!-- Next / Pass Turn -->
+                            <button id="btn-next-turn" class="btn btn-primary">
+                                <span>Pasar Turno</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 2: PLAYERS TABLE / LIST -->
+                    <div class="glass-panel players-list-card">
+                        <div class="players-card-header">
+                            <h3>Clasificación y Controles</h3>
+                            <button id="btn-add-player-mid" class="btn btn-secondary-outline btn-sm">
+                                + Añadir Jugador
+                            </button>
+                        </div>
+
+                        <!-- Mid-game add player modal/form (hidden by default) -->
+                        <div id="mid-add-player-wrapper" class="mid-player-form hidden">
+                            <input type="text" id="input-player-name-mid" placeholder="Nuevo jugador..." autocomplete="off">
+                            <button id="btn-save-player-mid" class="btn btn-secondary btn-sm">Guardar</button>
+                            <button id="btn-cancel-player-mid" class="btn btn-danger-outline btn-sm">X</button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="players-table">
+                                <thead>
+                                    <tr>
+                                        <th>Jugador</th>
+                                        <th>Intentos</th>
+                                        <th>Acciones de Intentos</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="game-players-table-body">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 3: BLIND LEVEL SCHEDULE -->
+                <div class="glass-panel levels-schedule-card">
+                    <h3>Estructura de Niveles (14 Niveles)</h3>
+                    <div class="levels-scroller">
+                        <div class="levels-timeline" id="levels-timeline-container">
+                            <!-- Levels 1 to 14 will be rendered here dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>&copy; 2026 PokerTimer. Diseñado para rendimiento premium en Netlify.</p>
+        </footer>
+    </div>
+
+    <!-- Confirm Reset Modal -->
+    <div id="modal-confirm-reset" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <h3>¿Reiniciar Partida?</h3>
+            <p>Se borrarán los tiempos actuales, el nivel y los jugadores eliminados. Volverás a la pantalla de configuración.</p>
+            <div class="modal-buttons">
+                <button id="btn-confirm-reset" class="btn btn-danger">Sí, Reiniciar</button>
+                <button id="btn-cancel-reset" class="btn btn-secondary-outline">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
